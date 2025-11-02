@@ -48,6 +48,7 @@ export function LoginForm({ role }: LoginFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
+      // Try to sign in first
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       
@@ -57,7 +58,7 @@ export function LoginForm({ role }: LoginFormProps) {
         router.push(`/student/dashboard?studentId=${user.uid}`);
       }
     } catch (error: any) {
-      if (error.code === 'auth/user-not-found') {
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
         // If user doesn't exist, create a new one
         try {
           const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
