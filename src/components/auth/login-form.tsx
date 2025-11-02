@@ -18,6 +18,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppLogo } from '../icons';
+import { DUMMY_STUDENTS } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -30,6 +32,7 @@ type LoginFormProps = {
 
 export function LoginForm({ role }: LoginFormProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,10 +42,25 @@ export function LoginForm({ role }: LoginFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Mock login logic
-    console.log(values);
-    const targetDashboard = role === 'teacher' ? '/teacher/dashboard' : '/student/dashboard';
-    router.push(targetDashboard);
+    if (role === 'teacher') {
+      // Mock teacher login logic
+      console.log(values);
+      router.push('/teacher/dashboard');
+      return;
+    }
+
+    // Student login logic
+    const student = DUMMY_STUDENTS.find(s => s.email === values.email);
+
+    if (student) {
+      router.push(`/student/dashboard?studentId=${student.studentId}`);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: "No student found with that email address.",
+      });
+    }
   }
 
   return (

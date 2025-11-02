@@ -1,9 +1,26 @@
-import { DUMMY_LOGGED_IN_STUDENT, DUMMY_LOGGED_IN_STUDENT_USER } from "@/lib/data";
+'use client';
+
+import { DUMMY_STUDENTS } from "@/lib/data";
 import { PersonalInfoCard, MarksOverviewCard, AttendanceCard, RemarksCard } from "@/components/student/dashboard-cards";
+import { useSearchParams } from "next/navigation";
+import { notFound } from "next/navigation";
 
 export default function StudentDashboard() {
-  const student = DUMMY_LOGGED_IN_STUDENT;
-  const user = DUMMY_LOGGED_IN_STUDENT_USER;
+  const searchParams = useSearchParams();
+  const studentId = searchParams.get('studentId');
+  const student = DUMMY_STUDENTS.find(s => s.studentId === studentId);
+
+  if (!student) {
+    // You can render a "not found" state or redirect
+    return notFound();
+  }
+
+  const user = {
+    name: student.name,
+    email: student.email,
+    role: 'student',
+    userId: student.studentId
+  };
 
   return (
     <div className="space-y-6">
