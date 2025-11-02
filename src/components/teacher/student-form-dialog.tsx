@@ -27,9 +27,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Student } from '@/lib/definitions';
 import { DUMMY_STUDENTS } from '@/lib/data';
+import { PlusCircle, X } from 'lucide-react';
 
 const markSchema = z.object({
-  subject: z.string(),
+  subject: z.string().min(1, { message: "Subject name is required." }),
   iat1: z.coerce.number().min(0).max(100).optional(),
   iat2: z.coerce.number().min(0).max(100).optional(),
 });
@@ -69,7 +70,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
     },
   });
 
-  const { fields } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "marks",
   });
@@ -176,12 +177,38 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
               />
             
             <div>
-              <h4 className="font-medium text-sm mb-2">Marks</h4>
+              <div className="flex justify-between items-center mb-2">
+                <h4 className="font-medium text-sm">Marks</h4>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => append({ subject: '', iat1: 0, iat2: 0 })}>
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add Subject
+                </Button>
+              </div>
               <div className="space-y-4">
                 {fields.map((field, index) => (
-                    <div key={field.id} className="grid grid-cols-3 items-center gap-4 p-3 rounded-md border">
-                        <FormLabel className="col-span-3 sm:col-span-1">{field.subject}</FormLabel>
-                        <div className="col-span-3 sm:col-span-2 grid grid-cols-2 gap-2">
+                    <div key={field.id} className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4 p-3 rounded-md border">
+                        <FormField
+                          control={form.control}
+                          name={`marks.${index}.subject`}
+                          render={({ field }) => (
+                            <FormItem className="col-span-1 sm:col-span-4 lg:col-span-2">
+                              <FormLabel className="sm:hidden">Subject</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                    <Input placeholder="Subject Name" {...field} />
+                                    <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-full text-muted-foreground hover:text-destructive" onClick={() => remove(index)}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="col-span-1 sm:col-span-2 lg:col-span-1">
                           <FormField
                             control={form.control}
                             name={`marks.${index}.iat1`}
@@ -195,6 +222,8 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                               </FormItem>
                             )}
                           />
+                        </div>
+                        <div className="col-span-1 sm:col-span-2 lg:col-span-1">
                           <FormField
                             control={form.control}
                             name={`marks.${index}.iat2`}
