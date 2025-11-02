@@ -14,7 +14,6 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
 import type { Student } from '@/lib/definitions';
 import { StudentFormDialog } from './student-form-dialog';
