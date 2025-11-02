@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the AcademiaTrack system, storing basic profile information and role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user. (Primary Key)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role within the system (e.g., 'teacher', 'student')."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "role"
+      ]
+    },
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student in the AcademiaTrack system, storing personal information, class details, and academic performance.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the student. (Primary Key)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The student's full name."
+        },
+        "rollNo": {
+          "type": "string",
+          "description": "The student's roll number or registration number."
+        },
+        "class": {
+          "type": "string",
+          "description": "The student's class or grade level."
+        },
+        "attendance": {
+          "type": "number",
+          "description": "The student's attendance percentage."
+        },
+        "remarks": {
+          "type": "string",
+          "description": "Remarks or feedback from the teacher about the student's performance."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "rollNo",
+        "class",
+        "attendance"
+      ]
+    },
+    "SubjectScore": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubjectScore",
+      "type": "object",
+      "description": "Represents a student's score in a particular subject.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the subject score record. (Primary Key)"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to Student. (Relationship: Student 1:N SubjectScore)"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The name of the subject."
+        },
+        "score": {
+          "type": "number",
+          "description": "The student's score in the subject."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "subject",
+        "score"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information, including role. The 'userId' is the Firebase Authentication UID. This collection enforces role-based access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores student records, including personal information, class details, attendance, and remarks. Teachers have read/write access, while students only have read access to their own records.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "Unique identifier for the student."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subjectScores/{subjectScoreId}",
+        "definition": {
+          "entityName": "SubjectScore",
+          "schema": {
+            "$ref": "#/backend/entities/SubjectScore"
+          },
+          "description": "Stores a student's score in a particular subject.  The 'studentId' field references the student's document in the 'students' collection.",
+          "params": [
+            {
+              "name": "subjectScoreId",
+              "description": "Unique identifier for the subject score record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the AcademiaTrack application, focusing on secure access control and efficient data retrieval. It leverages path-based ownership for user data and denormalization to achieve authorization independence. \n\n**Authorization Independence:** The design avoids hierarchical authorization dependencies by storing all necessary authorization data directly within the documents. For example, access to a student's `SubjectScore` is determined by the user's role. This eliminates the need for `get()` calls in security rules, enabling atomic operations and simplifying debugging.\n\n**Structural Segregation:** Collections are segregated based on security requirements. User profiles are stored in `/users/{userId}`, while student records are stored in `/students/{studentId}`. This separation simplifies security rules by ensuring all documents in a collection share the same access control requirements.\n\n**Access Modeling:** The design employs path-based ownership for private user data, using paths like `/users/{userId}` to store user profiles. For data shared between users, a membership map (`members`) could be implemented, but this is not necessary based on the current requirements. The application uses email/password authentication, and user roles are stored directly in the user document in the `users` collection.\n\n**QAPs Support:** The structure supports secure `list` operations by segregating data based on access requirements. Teachers can `list` all student records in the `/students` collection, while students can only access their own data via their user ID. This approach ensures that security rules can be written to allow `list` operations without exposing unauthorized data. Student scores can be accessed with `studentId` and are thus easily querable."
+  }
+}

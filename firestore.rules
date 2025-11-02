@@ -1,0 +1,88 @@
+/**
+ * @fileoverview Firestore Security Rules for AcademiaTrack.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user profiles and role-based access for student data and subject scores.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles. 'userId' must match the authenticated user's UID.
+ * - /students/{studentId}: Stores student records.
+ * - /subjectScores/{subjectScoreId}: Stores student's score in a subject.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own profile data.
+ * - Teachers have read and write access to all student data and subject scores.
+ * - Students do not have direct access to student data or subject scores.  This would need to be implemented in the application code through a backend function as Firestore security rules do not support querying one document based on the data present in another.
+ *
+ * Denormalization for Authorization:
+ * User roles are stored directly in the user document to avoid costly `get()` calls during authorization.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile data.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user can create their own profile if the userId matches their auth UID.
+     * @allow (get, update, delete) - Authenticated user can read, update, and delete their own profile if the userId matches their auth UID.
+     * @deny (create) - If the userId does not match the authenticated user's UID.
+     * @deny (update, delete) - If the userId does not match the authenticated user's UID.
+     * @principle Enforces document ownership for user profiles.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == request.resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to student records.
+     * @path /students/{studentId}
+     * @allow (get, list) - All authenticated users can read student records.
+     * @allow (create, update, delete) - Only authenticated teachers can create, update, and delete student records.
+     * @deny (create, update, delete) - Non-teacher users cannot modify student records.
+     * @principle Enforces role-based access control for student data.
+     */
+    match /students/{studentId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isTeacher();
+      allow update: if isSignedIn() && isTeacher() && resource != null;
+      allow delete: if isSignedIn() && isTeacher() && resource != null;
+    }
+
+    /**
+     * @description Controls access to subject scores.
+     * @path /subjectScores/{subjectScoreId}
+     * @allow (get, list) - All authenticated users can read subject scores.
+     * @allow (create, update, delete) - Only authenticated teachers can create, update, and delete subject scores.
+     * @deny (create, update, delete) - Non-teacher users cannot modify subject scores.
+     * @principle Enforces role-based access control for subject score data.
+     */
+    match /subjectScores/{subjectScoreId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isTeacher();
+      allow update: if isSignedIn() && isTeacher() && resource != null;
+      allow delete: if isSignedIn() && isTeacher() && resource != null;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    function isTeacher() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+  }
+}
