@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import * as z from 'zod';
 import { useToast } from "@/hooks/use-toast"
 
@@ -26,23 +26,36 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Student } from '@/lib/definitions';
+import { DUMMY_STUDENTS } from '@/lib/data';
+
+const markSchema = z.object({
+  subject: z.string(),
+  iat1: z.coerce.number().min(0).max(100).optional(),
+  iat2: z.coerce.number().min(0).max(100).optional(),
+});
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   rollNo: z.string().min(1, { message: 'Roll number is required.' }),
   attendance: z.coerce.number().min(0).max(100),
   remarks: z.string().optional(),
+  marks: z.array(markSchema)
 });
+
+const defaultSubjects = ['Mathematics', 'Science', 'English', 'History'];
 
 type StudentFormDialogProps = {
   isOpen: boolean;
   setOpen: (open: boolean) => void;
-  student: Omit<Student, 'class'> | null;
+  student: Student | null;
   onSave: (studentData: any) => void; // Using any for simplicity with form data
 };
 
 export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentFormDialogProps) {
   const { toast } = useToast()
+  
+  const defaultMarks = defaultSubjects.map(subject => ({ subject, iat1: 0, iat2: 0 }));
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,18 +63,28 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
       rollNo: '',
       attendance: 80,
       remarks: '',
+      marks: defaultMarks
     },
+  });
+
+  const { fields } = useFieldArray({
+    control: form.control,
+    name: "marks",
   });
 
   useEffect(() => {
     if (student) {
-      form.reset(student);
+      form.reset({
+        ...student,
+        marks: student.marks.length > 0 ? student.marks.map(m => ({ ...m, iat1: m.iat1 || 0, iat2: m.iat2 || 0 })) : defaultMarks,
+      });
     } else {
       form.reset({
         name: '',
         rollNo: '',
         attendance: 80,
         remarks: '',
+        marks: defaultMarks,
       });
     }
   }, [student, form, isOpen]);
@@ -70,8 +93,6 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
     const studentData = {
         ...student,
         ...values,
-        // Mock marks data as it's not in the form
-        marks: student?.marks || [],
     };
     onSave(studentData);
     setOpen(false);
@@ -85,7 +106,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{student ? 'Edit Student' : 'Add New Student'}</DialogTitle>
           <DialogDescription>
@@ -93,21 +114,21 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="John Doe" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-1 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="John Doe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="rollNo"
@@ -122,6 +143,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                 )}
               />
             </div>
+
             <FormField
                 control={form.control}
                 name="attendance"
@@ -135,6 +157,46 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                   </FormItem>
                 )}
               />
+            
+            <div>
+              <h4 className="font-medium text-sm mb-2">Marks</h4>
+              <div className="space-y-4">
+                {fields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-3 items-center gap-4 p-3 rounded-md border">
+                        <FormLabel className="col-span-3 sm:col-span-1">{field.subject}</FormLabel>
+                        <div className="col-span-3 sm:col-span-2 grid grid-cols-2 gap-2">
+                          <FormField
+                            control={form.control}
+                            name={`marks.${index}.iat1`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-xs text-muted-foreground">IAT1</FormLabel>
+                                <FormControl>
+                                  <Input type="number" placeholder="0" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`marks.${index}.iat2`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-xs text-muted-foreground">IAT2</FormLabel>
+                                <FormControl>
+                                  <Input type="number" placeholder="0" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                    </div>
+                ))}
+              </div>
+            </div>
+
             <FormField
                 control={form.control}
                 name="remarks"
@@ -148,7 +210,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                   </FormItem>
                 )}
               />
-            <DialogFooter>
+            <DialogFooter className="sticky bottom-0 bg-background pt-4 pb-0 -mb-4">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
               <Button type="submit">Save Changes</Button>
             </DialogFooter>

@@ -7,7 +7,8 @@ export type User = {
 
 export type Mark = {
   subject: string;
-  score: number;
+  iat1?: number;
+  iat2?: number;
 };
 
 export type Student = {

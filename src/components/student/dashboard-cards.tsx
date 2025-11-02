@@ -1,13 +1,12 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend } from "recharts"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Table,
@@ -50,14 +49,21 @@ export function PersonalInfoCard({ student }: { student: Student }) {
 }
 
 const chartConfig = {
-    score: {
-      label: "Score",
-      color: "hsl(var(--primary))",
+    iat1: {
+      label: "IAT1",
+      color: "hsl(var(--chart-1))",
+    },
+    iat2: {
+      label: "IAT2",
+      color: "hsl(var(--chart-2))",
     },
 }
 
 export function MarksOverviewCard({ marks }: { marks: Mark[] }) {
-    const averageScore = (marks.reduce((acc, mark) => acc + mark.score, 0) / marks.length).toFixed(1);
+    const totalIAT1 = marks.reduce((acc, mark) => acc + (mark.iat1 || 0), 0);
+    const totalIAT2 = marks.reduce((acc, mark) => acc + (mark.iat2 || 0), 0);
+    const avgIAT1 = (totalIAT1 / marks.length).toFixed(1);
+    const avgIAT2 = (totalIAT2 / marks.length).toFixed(1);
 
     return (
         <Card>
@@ -66,27 +72,29 @@ export function MarksOverviewCard({ marks }: { marks: Mark[] }) {
                     <BookOpen className="h-5 w-5 text-primary"/>
                     Marks Overview
                 </CardTitle>
-                <CardDescription>Your subject-wise scores and a visual summary.</CardDescription>
+                <CardDescription>Your subject-wise scores for IAT1 and IAT2.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-6 sm:grid-cols-2">
+            <CardContent className="grid gap-6">
                 <Table>
                     <TableHeader>
                         <TableRow>
                             <TableHead>Subject</TableHead>
-                            <TableHead className="text-right">Score</TableHead>
+                            <TableHead className="text-right">IAT1</TableHead>
+                            <TableHead className="text-right">IAT2</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {marks.map((mark) => (
                             <TableRow key={mark.subject}>
                                 <TableCell className="font-medium">{mark.subject}</TableCell>
-                                <TableCell className="text-right">{mark.score}</TableCell>
+                                <TableCell className="text-right">{mark.iat1 || 'N/A'}</TableCell>
+                                <TableCell className="text-right">{mark.iat2 || 'N/A'}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
-                <div className="flex flex-col justify-between">
-                    <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                <div className="flex flex-col gap-4">
+                    <ChartContainer config={chartConfig} className="h-[250px] w-full">
                       <BarChart accessibilityLayer data={marks}>
                         <CartesianGrid vertical={false} />
                         <XAxis
@@ -96,14 +104,19 @@ export function MarksOverviewCard({ marks }: { marks: Mark[] }) {
                           axisLine={false}
                           tickFormatter={(value) => value.slice(0, 3)}
                         />
+                        <YAxis />
                         <ChartTooltip
                           cursor={false}
                           content={<ChartTooltipContent indicator="dot" />}
                         />
-                        <Bar dataKey="score" fill="var(--color-score)" radius={4} />
+                        <Legend />
+                        <Bar dataKey="iat1" fill="var(--color-iat1)" radius={4} />
+                        <Bar dataKey="iat2" fill="var(--color-iat2)" radius={4} />
                       </BarChart>
                     </ChartContainer>
-                    <div className="text-center text-sm font-medium">Average Score: {averageScore}</div>
+                    <div className="text-center text-sm font-medium">
+                        Average IAT1: {avgIAT1} | Average IAT2: {avgIAT2}
+                    </div>
                 </div>
             </CardContent>
         </Card>

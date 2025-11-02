@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from "recharts"
 
 import {
   Card,
@@ -15,6 +15,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import type { Student } from "@/lib/definitions"
+import { ArrowDown, ArrowUp } from "lucide-react"
 
 type PerformanceChartsProps = {
     students: Student[];
@@ -22,40 +23,46 @@ type PerformanceChartsProps = {
 
 export function PerformanceCharts({ students }: PerformanceChartsProps) {
   const chartData = React.useMemo(() => {
-    const totalScore = students.reduce((acc, student) => {
-        const avgScore = student.marks.reduce((markAcc, mark) => markAcc + mark.score, 0) / student.marks.length;
-        return acc + avgScore;
-    }, 0);
-    const totalAttendance = students.reduce((acc, student) => acc + student.attendance, 0);
+    let totalIAT1 = 0;
+    let totalIAT2 = 0;
+    let studentCountWithMarks = 0;
 
-    const averageScore = students.length > 0 ? (totalScore / students.length) : 0;
-    const averageAttendance = students.length > 0 ? (totalAttendance / students.length) : 0;
+    students.forEach(student => {
+        if (student.marks && student.marks.length > 0) {
+            studentCountWithMarks++;
+            totalIAT1 += student.marks.reduce((acc, m) => acc + (m.iat1 || 0), 0) / student.marks.length;
+            totalIAT2 += student.marks.reduce((acc, m) => acc + (m.iat2 || 0), 0) / student.marks.length;
+        }
+    });
+
+    const averageIAT1 = studentCountWithMarks > 0 ? (totalIAT1 / studentCountWithMarks) : 0;
+    const averageIAT2 = studentCountWithMarks > 0 ? (totalIAT2 / studentCountWithMarks) : 0;
 
     return [
-        {
-            name: "Overall",
-            averageScore: parseFloat(averageScore.toFixed(2)),
-            averageAttendance: parseFloat(averageAttendance.toFixed(2)),
-        }
+        { name: "IAT1", averageScore: parseFloat(averageIAT1.toFixed(2)) },
+        { name: "IAT2", averageScore: parseFloat(averageIAT2.toFixed(2)) },
     ]
 
   }, [students]);
 
-  const scoreDistribution = React.useMemo(() => {
-    const distribution = [
-        { range: "0-40", count: 0 },
-        { range: "41-60", count: 0 },
-        { range: "61-80", count: 0 },
-        { range: "81-100", count: 0 },
-    ];
+  const progressDistribution = React.useMemo(() => {
+    const distribution = { inclined: 0, declined: 0, steady: 0 };
     students.forEach(student => {
-        const avgScore = student.marks.reduce((acc, mark) => acc + mark.score, 0) / student.marks.length;
-        if(avgScore <= 40) distribution[0].count++;
-        else if(avgScore <= 60) distribution[1].count++;
-        else if(avgScore <= 80) distribution[2].count++;
-        else distribution[3].count++;
+        if (!student.marks || student.marks.length === 0) return;
+        const totalIAT1 = student.marks.reduce((acc, m) => acc + (m.iat1 || 0), 0);
+        const totalIAT2 = student.marks.reduce((acc, m) => acc + (m.iat2 || 0), 0);
+        const avgIAT1 = totalIAT1 / student.marks.length;
+        const avgIAT2 = totalIAT2 / student.marks.length;
+
+        if(avgIAT2 > avgIAT1) distribution.inclined++;
+        else if(avgIAT2 < avgIAT1) distribution.declined++;
+        else distribution.steady++;
     });
-    return distribution;
+    return [
+        { name: 'Inclined', students: distribution.inclined, fill: 'hsl(var(--chart-2))' },
+        { name: 'Declined', students: distribution.declined, fill: 'hsl(var(--destructive))' },
+        { name: 'Steady', students: distribution.steady, fill: 'hsl(var(--chart-5))' },
+    ];
   }, [students]);
 
   const chartConfig = {
@@ -63,7 +70,7 @@ export function PerformanceCharts({ students }: PerformanceChartsProps) {
       label: "Avg. Score",
       color: "hsl(var(--primary))",
     },
-    count: {
+    students: {
         label: "Students",
         color: "hsl(var(--accent))",
     }
@@ -73,44 +80,56 @@ export function PerformanceCharts({ students }: PerformanceChartsProps) {
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Overall Average Score</CardTitle>
+          <CardTitle>IAT Performance Comparison</CardTitle>
           <CardDescription>
-            The average score of all students.
+            Average student scores in IAT1 vs IAT2.
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="text-4xl font-bold text-center p-8">
-                {chartData[0].averageScore}%
-            </div>
+          <ChartContainer config={chartConfig}>
+            <BarChart accessibilityLayer data={chartData}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
+                <YAxis />
+                <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                <Bar dataKey="averageScore" fill="var(--color-averageScore)" radius={8} />
+            </BarChart>
+          </ChartContainer>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Score Distribution</CardTitle>
+          <CardTitle>Student Progress Distribution</CardTitle>
           <CardDescription>
-            Number of students in different score ranges.
+            How many students have inclined, declined, or stayed steady.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig}>
             <BarChart
               accessibilityLayer
-              data={scoreDistribution}
-              margin={{ top: 20, right: 20, bottom: 5, left: 0 }}
+              data={progressDistribution}
+              layout="vertical"
+              margin={{ top: 0, right: 20, bottom: 0, left: 0 }}
             >
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="range"
+              <CartesianGrid horizontal={false} />
+              <YAxis
+                dataKey="name"
+                type="category"
                 tickLine={false}
                 tickMargin={10}
                 axisLine={false}
               />
-              <YAxis allowDecimals={false} />
+              <XAxis type="number" hide />
               <Tooltip
                 cursor={false}
                 content={<ChartTooltipContent indicator="dot" />}
               />
-              <Bar dataKey="count" fill="var(--color-count)" radius={8} />
+              <Bar dataKey="students" layout="vertical" radius={8}>
+                {progressDistribution.map((entry, index) => (
+                    <Bar key={`cell-${index}`} dataKey="students" fill={entry.fill} />
+                ))}
+              </Bar>
             </BarChart>
           </ChartContainer>
         </CardContent>

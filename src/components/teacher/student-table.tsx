@@ -19,14 +19,33 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
-import type { Student } from '@/lib/definitions';
+import { MoreHorizontal, PlusCircle, Search, ArrowUp, ArrowDown } from 'lucide-react';
+import type { Student, Mark } from '@/lib/definitions';
 import { StudentFormDialog } from './student-form-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
+import { Badge } from '@/components/ui/badge';
 
 type StudentTableProps = {
   students: Student[];
 };
+
+const getStudentProgress = (marks: Mark[]) => {
+    if (!marks || marks.length === 0) return { progress: 'N/A', iat1: 'N/A', iat2: 'N/A' };
+    
+    const totalIAT1 = marks.reduce((acc, m) => acc + (m.iat1 || 0), 0);
+    const totalIAT2 = marks.reduce((acc, m) => acc + (m.iat2 || 0), 0);
+    const avgIAT1 = totalIAT1 / marks.length;
+    const avgIAT2 = totalIAT2 / marks.length;
+
+    if (avgIAT2 > avgIAT1) {
+        return { progress: 'Inclined', iat1: avgIAT1.toFixed(0), iat2: avgIAT2.toFixed(0) };
+    } else if (avgIAT2 < avgIAT1) {
+        return { progress: 'Declined', iat1: avgIAT1.toFixed(0), iat2: avgIAT2.toFixed(0) };
+    } else {
+        return { progress: 'Steady', iat1: avgIAT1.toFixed(0), iat2: avgIAT2.toFixed(0) };
+    }
+}
+
 
 export default function StudentTable({ students: initialStudents }: StudentTableProps) {
   const [students, setStudents] = React.useState(initialStudents);
@@ -57,7 +76,7 @@ export default function StudentTable({ students: initialStudents }: StudentTable
         setStudents(students.map(s => s.studentId === studentData.studentId ? studentData : s));
     } else {
         // Add new student
-        const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
+        const newStudent = { ...studentData, studentId: `stud_${students.length + 1}` };
         setStudents([...students, newStudent]);
     }
     setSelectedStudent(null);
@@ -100,18 +119,30 @@ export default function StudentTable({ students: initialStudents }: StudentTable
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead className="hidden sm:table-cell">Roll No</TableHead>
-              <TableHead>Attendance</TableHead>
+              <TableHead>IAT1 (Avg)</TableHead>
+              <TableHead>IAT2 (Avg)</TableHead>
+              <TableHead>Progress</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredStudents.length > 0 ? filteredStudents.map((student) => (
+            {filteredStudents.length > 0 ? filteredStudents.map((student) => {
+              const { progress, iat1, iat2 } = getStudentProgress(student.marks);
+              return (
               <TableRow key={student.studentId}>
                 <TableCell className="font-medium">{student.name}</TableCell>
                 <TableCell className="hidden sm:table-cell">{student.rollNo}</TableCell>
-                <TableCell>{student.attendance}%</TableCell>
+                <TableCell>{iat1}</TableCell>
+                <TableCell>{iat2}</TableCell>
+                <TableCell>
+                  <Badge variant={progress === 'Inclined' ? 'default' : progress === 'Declined' ? 'destructive' : 'secondary'} className="capitalize">
+                      {progress === 'Inclined' && <ArrowUp className="mr-1 h-3 w-3" />}
+                      {progress === 'Declined' && <ArrowDown className="mr-1 h-3 w-3" />}
+                      {progress}
+                  </Badge>
+                </TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -128,9 +159,9 @@ export default function StudentTable({ students: initialStudents }: StudentTable
                   </DropdownMenu>
                 </TableCell>
               </TableRow>
-            )) : (
+            )}) : (
               <TableRow>
-                <TableCell colSpan={4} className="text-center h-24">
+                <TableCell colSpan={6} className="text-center h-24">
                   No students found.
                 </TableCell>
               </TableRow>
