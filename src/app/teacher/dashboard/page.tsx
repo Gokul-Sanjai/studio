@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import StudentTable from "@/components/teacher/student-table";
-import { DUMMY_STUDENTS } from "@/lib/data";
-import { Student } from '@/lib/definitions';
+import { useStudents } from "../layout";
 
 export default function TeacherDashboard() {
-  const [students, setStudents] = useState<Student[]>(DUMMY_STUDENTS);
+  const { students, setStudents } = useStudents();
 
-  const handleStudentUpdate = (updatedStudents: Student[]) => {
+  const handleStudentUpdate = (updatedStudents: any[]) => {
     setStudents(updatedStudents);
   };
 
