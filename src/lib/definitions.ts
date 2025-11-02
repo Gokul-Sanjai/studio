@@ -3,6 +3,7 @@ export type User = {
   name: string;
   email: string;
   role: 'teacher' | 'student';
+  subject?: string;
 };
 
 export type Mark = {

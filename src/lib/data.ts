@@ -79,7 +79,8 @@ export const DUMMY_TEACHER: User = {
     userId: 'teach_123',
     name: 'Mr. John Doe',
     email: 'john.doe@example.com',
-    role: 'teacher'
+    role: 'teacher',
+    subject: 'Mathematics'
 };
 
 export const DUMMY_LOGGED_IN_STUDENT_USER: User = {

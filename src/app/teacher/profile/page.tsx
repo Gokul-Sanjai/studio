@@ -30,6 +30,12 @@ export default function ProfilePage() {
                 <span className="text-muted-foreground">Role</span>
                 <span className="font-medium capitalize">{user.role}</span>
             </div>
+            {user.subject && (
+              <div className="flex justify-between items-center p-2 rounded-md">
+                <span className="text-muted-foreground">Subject</span>
+                <span className="font-medium">{user.subject}</span>
+              </div>
+            )}
         </CardContent>
       </Card>
     </div>
