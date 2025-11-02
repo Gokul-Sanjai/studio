@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -33,10 +34,15 @@ type LoginFormProps = {
 };
 
 export function LoginForm({ role }: LoginFormProps) {
+  const [isClient, setIsClient] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
   const firestore = useFirestore();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -103,6 +109,11 @@ export function LoginForm({ role }: LoginFormProps) {
         });
       }
     }
+  }
+
+  if (!isClient) {
+    // Render nothing on the server
+    return null;
   }
 
   return (
