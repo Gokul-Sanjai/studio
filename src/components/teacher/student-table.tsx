@@ -26,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
 import type { Student } from '@/lib/definitions';
 import { StudentFormDialog } from './student-form-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
@@ -108,9 +108,6 @@ export default function StudentTable({ students: initialStudents }: StudentTable
               {uniqueClasses.map(c => <SelectItem key={c} value={c}>{c === 'all' ? 'All Classes' : `Class ${c}`}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button onClick={() => alert("PDF export functionality not implemented.")} variant="outline" className="hidden sm:flex">
-            <FileDown className="mr-2 h-4 w-4" /> Export PDF
-          </Button>
           <Button onClick={handleAdd}>
             <PlusCircle className="mr-2 h-4 w-4" /> Add Student
           </Button>
