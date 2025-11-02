@@ -65,7 +65,7 @@ export default function StudentTable({ students: initialStudents }: StudentTable
         setStudents(students.map(s => s.studentId === studentData.studentId ? studentData : s));
     } else {
         // Add new student
-        const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
+        const newStudent = { ...studentData, studentId: `stud_${students.length + 1}` };
         setStudents([...students, newStudent]);
     }
     setSelectedStudent(null);

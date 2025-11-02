@@ -55,7 +55,7 @@ export default function Home() {
         </Card>
       </div>
        <footer className="mt-16 text-center text-sm text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} AcademiaTrack. All rights reserved.</p>
+        <p>&copy; 2024 AcademiaTrack. All rights reserved.</p>
       </footer>
     </main>
   );
