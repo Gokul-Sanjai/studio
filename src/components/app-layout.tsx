@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { LucideIcon } from 'lucide-react';
+import * as Icons from "lucide-react";
 import type { User } from '@/lib/definitions';
 import {
   SidebarProvider,
@@ -21,7 +22,7 @@ import { UserNav } from '@/components/user-nav';
 export type NavItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: keyof typeof Icons;
 };
 
 type AppLayoutProps = {
@@ -44,20 +45,23 @@ export function AppLayout({ user, navItems, children }: AppLayoutProps) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+            {navItems.map((item) => {
+              const Icon = Icons[item.icon];
+              return (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <Link href={item.href}>
+                      <Icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
+            })}
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
