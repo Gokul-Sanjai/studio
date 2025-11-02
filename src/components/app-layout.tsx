@@ -46,7 +46,7 @@ export function AppLayout({ user, navItems, children }: AppLayoutProps) {
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => {
-              const Icon = Icons[item.icon];
+              const Icon = Icons[item.icon] as LucideIcon;
               return (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
