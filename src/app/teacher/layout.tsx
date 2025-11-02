@@ -3,7 +3,7 @@ import { DUMMY_TEACHER } from "@/lib/data";
 
 const navItems: NavItem[] = [
   { href: "/teacher/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
-  { href: "/teacher/analytics", label: "Analytics", icon: "BarChart2" },
+  { href: "/teacher/profile", label: "Profile", icon: "User" },
 ];
 
 export default function TeacherLayout({

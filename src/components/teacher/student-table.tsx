@@ -19,11 +19,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { MoreHorizontal, PlusCircle, Search, ArrowUp, ArrowDown } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, ArrowUp, ArrowDown, Eye } from 'lucide-react';
 import type { Student, Mark } from '@/lib/definitions';
 import { StudentFormDialog } from './student-form-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 type StudentTableProps = {
   students: Student[];
@@ -76,7 +77,7 @@ export default function StudentTable({ students: initialStudents }: StudentTable
         setStudents(students.map(s => s.studentId === studentData.studentId ? studentData : s));
     } else {
         // Add new student
-        const newStudent = { ...studentData, studentId: `stud_${students.length + 1}` };
+        const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
         setStudents([...students, newStudent]);
     }
     setSelectedStudent(null);
@@ -153,6 +154,11 @@ export default function StudentTable({ students: initialStudents }: StudentTable
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/teacher/student/${student.studentId}`}>
+                            <Eye className="mr-2 h-4 w-4" /> View Details
+                        </Link>
+                      </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => handleEdit(student)}>Edit</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => handleDelete(student)}>Delete</DropdownMenuItem>
                     </DropdownMenuContent>
