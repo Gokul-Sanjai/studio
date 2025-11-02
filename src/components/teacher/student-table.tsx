@@ -28,6 +28,7 @@ import Link from 'next/link';
 
 type StudentTableProps = {
   students: Student[];
+  onStudentsChange: (students: Student[]) => void;
 };
 
 const getStudentProgress = (marks: Mark[]) => {
@@ -48,8 +49,7 @@ const getStudentProgress = (marks: Mark[]) => {
 }
 
 
-export default function StudentTable({ students: initialStudents }: StudentTableProps) {
-  const [students, setStudents] = React.useState(initialStudents);
+export default function StudentTable({ students, onStudentsChange }: StudentTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   
   const [isFormOpen, setFormOpen] = React.useState(false);
@@ -72,20 +72,23 @@ export default function StudentTable({ students: initialStudents }: StudentTable
   }
 
   const handleSave = (studentData: Student) => {
+    let updatedStudents;
     if (selectedStudent) {
         // Update existing student
-        setStudents(students.map(s => s.studentId === studentData.studentId ? studentData : s));
+        updatedStudents = students.map(s => s.studentId === studentData.studentId ? studentData : s);
     } else {
         // Add new student
         const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
-        setStudents([...students, newStudent]);
+        updatedStudents = [...students, newStudent];
     }
+    onStudentsChange(updatedStudents);
     setSelectedStudent(null);
   };
 
   const confirmDelete = () => {
     if (selectedStudent) {
-        setStudents(students.filter(s => s.studentId !== selectedStudent.studentId));
+        const updatedStudents = students.filter(s => s.studentId !== selectedStudent.studentId);
+        onStudentsChange(updatedStudents);
         setSelectedStudent(null);
     }
   }

@@ -1,7 +1,17 @@
+'use client';
+
+import { useState } from 'react';
 import StudentTable from "@/components/teacher/student-table";
 import { DUMMY_STUDENTS } from "@/lib/data";
+import { Student } from '@/lib/definitions';
 
 export default function TeacherDashboard() {
+  const [students, setStudents] = useState<Student[]>(DUMMY_STUDENTS);
+
+  const handleStudentUpdate = (updatedStudents: Student[]) => {
+    setStudents(updatedStudents);
+  };
+
   return (
     <div className="space-y-6">
        <div>
@@ -10,7 +20,7 @@ export default function TeacherDashboard() {
           View, add, edit, and manage all student records.
         </p>
       </div>
-      <StudentTable students={DUMMY_STUDENTS} />
+      <StudentTable students={students} onStudentsChange={handleStudentUpdate} />
     </div>
   );
 }
