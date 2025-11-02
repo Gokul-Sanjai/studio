@@ -36,6 +36,7 @@ const markSchema = z.object({
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   rollNo: z.string().min(1, { message: 'Roll number is required.' }),
   attendance: z.coerce.number().min(0).max(100),
   remarks: z.string().optional(),
@@ -60,6 +61,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      email: '',
       rollNo: '',
       attendance: 80,
       remarks: '',
@@ -81,6 +83,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
     } else {
       form.reset({
         name: '',
+        email: '',
         rollNo: '',
         attendance: 80,
         remarks: '',
@@ -143,6 +146,20 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                 )}
               />
             </div>
+
+            <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                            <Input type="email" placeholder="student@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
 
             <FormField
                 control={form.control}

@@ -4,6 +4,7 @@ export const DUMMY_STUDENTS: Student[] = [
   {
     studentId: 'stud_1',
     name: 'Alice Johnson',
+    email: 'alice.j@example.com',
     rollNo: '101',
     attendance: 95,
     marks: [
@@ -17,6 +18,7 @@ export const DUMMY_STUDENTS: Student[] = [
   {
     studentId: 'stud_2',
     name: 'Bob Smith',
+    email: 'bob.s@example.com',
     rollNo: '102',
     attendance: 80,
     marks: [
@@ -30,6 +32,7 @@ export const DUMMY_STUDENTS: Student[] = [
   {
     studentId: 'stud_3',
     name: 'Charlie Brown',
+    email: 'charlie.b@example.com',
     rollNo: '103',
     attendance: 98,
     marks: [
@@ -43,6 +46,7 @@ export const DUMMY_STUDENTS: Student[] = [
   {
     studentId: 'stud_4',
     name: 'Diana Prince',
+    email: 'diana.p@example.com',
     rollNo: '104',
     attendance: 88,
     marks: [
@@ -56,6 +60,7 @@ export const DUMMY_STUDENTS: Student[] = [
     {
     studentId: 'stud_5',
     name: 'Ethan Hunt',
+    email: 'ethan.h@example.com',
     rollNo: '105',
     attendance: 91,
     marks: [

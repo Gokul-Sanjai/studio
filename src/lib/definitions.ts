@@ -14,6 +14,7 @@ export type Mark = {
 export type Student = {
   studentId: string;
   name: string;
+  email: string;
   rollNo: string;
   attendance: number;
   marks: Mark[];
