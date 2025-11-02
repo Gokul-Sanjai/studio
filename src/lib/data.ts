@@ -1,8 +1,8 @@
 import type { Student, User } from '@/lib/definitions';
 
+// This data is now used for seeding/reference only, not by the live application.
 export const DUMMY_STUDENTS: Student[] = [
   {
-    studentId: 'stud_1',
     name: 'Alice Johnson',
     email: 'alice.j@example.com',
     rollNo: '101',
@@ -16,7 +16,6 @@ export const DUMMY_STUDENTS: Student[] = [
     remarks: 'Excellent progress this semester. Keep up the great work!',
   },
   {
-    studentId: 'stud_2',
     name: 'Bob Smith',
     email: 'bob.s@example.com',
     rollNo: '102',
@@ -30,7 +29,6 @@ export const DUMMY_STUDENTS: Student[] = [
     remarks: 'Needs to focus more on Science. Attendance could be improved.',
   },
   {
-    studentId: 'stud_3',
     name: 'Charlie Brown',
     email: 'charlie.b@example.com',
     rollNo: '103',
@@ -44,7 +42,6 @@ export const DUMMY_STUDENTS: Student[] = [
     remarks: 'A very diligent and bright student.',
   },
   {
-    studentId: 'stud_4',
     name: 'Diana Prince',
     email: 'diana.p@example.com',
     rollNo: '104',
@@ -58,7 +55,6 @@ export const DUMMY_STUDENTS: Student[] = [
     remarks: 'Good performance overall. Showing consistent improvement.',
   },
     {
-    studentId: 'stud_5',
     name: 'Ethan Hunt',
     email: 'ethan.h@example.com',
     rollNo: '105',
@@ -73,8 +69,6 @@ export const DUMMY_STUDENTS: Student[] = [
   },
 ];
 
-export const DUMMY_LOGGED_IN_STUDENT: Student = DUMMY_STUDENTS[0];
-
 export const DUMMY_TEACHER: User = {
     userId: 'teach_123',
     name: 'Mr. John Doe',
@@ -82,10 +76,3 @@ export const DUMMY_TEACHER: User = {
     role: 'teacher',
     subject: 'Mathematics'
 };
-
-export const DUMMY_LOGGED_IN_STUDENT_USER: User = {
-    userId: 'stud_1',
-    name: 'Alice Johnson',
-    email: 'alice.j@example.com',
-    role: 'student'
-}

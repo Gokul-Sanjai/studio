@@ -24,8 +24,9 @@ import {
 import { Progress } from "@/components/ui/progress";
 import type { Student, Mark } from '@/lib/definitions';
 import { User, BookOpen, Percent, MessageSquare } from "lucide-react";
+import { WithId } from "@/firebase";
 
-export function PersonalInfoCard({ student }: { student: Student }) {
+export function PersonalInfoCard({ student }: { student: WithId<Student> | Student }) {
   return (
     <Card>
       <CardHeader>
@@ -62,8 +63,8 @@ const chartConfig = {
 export function MarksOverviewCard({ marks }: { marks: Mark[] }) {
     const totalIAT1 = marks.reduce((acc, mark) => acc + (mark.iat1 || 0), 0);
     const totalIAT2 = marks.reduce((acc, mark) => acc + (mark.iat2 || 0), 0);
-    const avgIAT1 = (totalIAT1 / marks.length).toFixed(1);
-    const avgIAT2 = (totalIAT2 / marks.length).toFixed(1);
+    const avgIAT1 = marks.length > 0 ? (totalIAT1 / marks.length).toFixed(1) : 0;
+    const avgIAT2 = marks.length > 0 ? (totalIAT2 / marks.length).toFixed(1) : 0;
 
     return (
         <Card>

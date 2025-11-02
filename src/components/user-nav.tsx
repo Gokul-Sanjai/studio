@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { User } from "@/lib/definitions"
 import Link from "next/link"
+import { useAuth } from "@/firebase"
+import { signOut } from "firebase/auth"
+import { useRouter } from "next/navigation"
 
 type UserNavProps = {
   user: User;
@@ -22,7 +25,15 @@ type UserNavProps = {
 
 export function UserNav({ user }: UserNavProps) {
   const getInitials = (name: string) => {
+    if (!name) return '';
     return name.split(' ').map(n => n[0]).join('');
+  }
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/');
   }
 
   return (
@@ -46,16 +57,16 @@ export function UserNav({ user }: UserNavProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            Profile
+          <DropdownMenuItem asChild>
+            <Link href={user.role === 'teacher' ? '/teacher/profile' : '#'}>Profile</Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             Settings
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-            <Link href="/">Log out</Link>
+        <DropdownMenuItem onClick={handleLogout}>
+            Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

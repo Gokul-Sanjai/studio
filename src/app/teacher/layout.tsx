@@ -1,46 +1,68 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { AppLayout, type NavItem } from "@/components/app-layout";
-import { DUMMY_TEACHER, DUMMY_STUDENTS } from "@/lib/data";
-import { Student } from "@/lib/definitions";
-import React, { useState, createContext, useContext } from 'react';
+import { useAuth, useCollection, useFirestore, useUser, WithId } from '@/firebase';
+import { collection, doc, getDoc } from 'firebase/firestore';
+import type { Student, User } from "@/lib/definitions";
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter } from 'next/navigation';
+
 
 const navItems: NavItem[] = [
   { href: "/teacher/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
   { href: "/teacher/profile", label: "Profile", icon: "User" },
 ];
 
-// 1. Create a Context to hold student data and updater function
-interface StudentsContextType {
-  students: Student[];
-  setStudents: React.Dispatch<React.SetStateAction<Student[]>>;
-}
-
-export const StudentsContext = createContext<StudentsContextType | undefined>(undefined);
-
-export const useStudents = () => {
-  const context = useContext(StudentsContext);
-  if (!context) {
-    throw new Error('useStudents must be used within a StudentsProvider');
-  }
-  return context;
-};
-
-
 export default function TeacherLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // 2. Manage the student state here in the layout
-  const [students, setStudents] = useState<Student[]>(DUMMY_STUDENTS);
+  const { user: authUser, isUserLoading } = useUser();
+  const [user, setUser] = useState<User | null>(null);
+  const firestore = useFirestore();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isUserLoading) return;
+    if (!authUser) {
+      router.push('/login/teacher');
+      return;
+    }
+
+    const fetchUserData = async () => {
+      const userDocRef = doc(firestore, "users", authUser.uid);
+      const userDocSnap = await getDoc(userDocRef);
+      if (userDocSnap.exists()) {
+        const userData = userDocSnap.data() as Omit<User, 'userId'>;
+        if (userData.role === 'teacher') {
+          setUser({ ...userData, userId: authUser.uid });
+        } else {
+          // Log out or redirect if the user is not a teacher
+          router.push('/login/teacher');
+        }
+      } else {
+        // Handle case where user doc doesn't exist
+        router.push('/login/teacher');
+      }
+    };
+
+    fetchUserData();
+  }, [authUser, isUserLoading, firestore, router]);
+
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+          <Skeleton className="w-64 h-8" />
+      </div>
+    );
+  }
 
   return (
-    // 3. Provide the state and setter to all children
-    <StudentsContext.Provider value={{ students, setStudents }}>
-      <AppLayout user={DUMMY_TEACHER} navItems={navItems}>
-        {children}
-      </AppLayout>
-    </StudentsContext.Provider>
+    <AppLayout user={user} navItems={navItems}>
+      {children}
+    </AppLayout>
   );
 }

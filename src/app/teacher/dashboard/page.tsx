@@ -1,14 +1,30 @@
 'use client';
 
 import StudentTable from "@/components/teacher/student-table";
-import { useStudents } from "../layout";
+import { useCollection, useFirestore, WithId } from "@/firebase";
+import { Student } from "@/lib/definitions";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TeacherDashboard() {
-  const { students, setStudents } = useStudents();
+  const firestore = useFirestore();
+  
+  const studentsCollection = useMemoFirebase(() => {
+    return collection(firestore, 'students');
+  }, [firestore]);
 
-  const handleStudentUpdate = (updatedStudents: any[]) => {
-    setStudents(updatedStudents);
-  };
+  const { data: students, isLoading } = useCollection<Student>(studentsCollection);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-1/4" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -18,7 +34,7 @@ export default function TeacherDashboard() {
           View, add, edit, and manage all student records.
         </p>
       </div>
-      <StudentTable students={students} onStudentsChange={handleStudentUpdate} />
+      <StudentTable students={students || []} />
     </div>
   );
 }

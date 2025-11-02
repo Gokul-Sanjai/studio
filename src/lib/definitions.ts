@@ -13,7 +13,7 @@ export type Mark = {
 };
 
 export type Student = {
-  studentId: string;
+  // id is the document ID in Firestore, not a field in the document
   name: string;
   email: string;
   rollNo: string;

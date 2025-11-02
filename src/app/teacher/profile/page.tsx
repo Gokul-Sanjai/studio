@@ -1,43 +1,86 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { DUMMY_TEACHER } from "@/lib/data";
 import type { User } from '@/lib/definitions';
 import { Edit, Save, X } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFirestore, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<User>(DUMMY_TEACHER);
+  const { user: authUser, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const [user, setUser] = useState<User | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [editedUser, setEditedUser] = useState<User>(user);
+  const [editedUser, setEditedUser] = useState<User | null>(null);
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (authUser) {
+      const userDocRef = doc(firestore, "users", authUser.uid);
+      getDoc(userDocRef).then(docSnap => {
+        if (docSnap.exists()) {
+          const userData = { userId: docSnap.id, ...docSnap.data() } as User;
+          setUser(userData);
+          setEditedUser(userData);
+        }
+      });
+    }
+  }, [authUser, firestore]);
+
   const handleEditToggle = () => {
-    if (isEditing) {
-      // If canceling, reset editedUser to the saved user state
+    if (isEditing && user) {
       setEditedUser(user);
     }
     setIsEditing(!isEditing);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setEditedUser({ ...editedUser, [name]: value });
+    if (editedUser) {
+      const { name, value } = e.target;
+      setEditedUser({ ...editedUser, [name]: value });
+    }
   };
 
   const handleSave = () => {
-    setUser(editedUser);
-    setIsEditing(false);
-    toast({
-      title: "Profile Updated",
-      description: "Your profile information has been saved successfully.",
-      className: "bg-accent text-accent-foreground"
-    });
+    if (editedUser && authUser) {
+      const userDocRef = doc(firestore, 'users', authUser.uid);
+      const { userId, ...dataToSave } = editedUser;
+      updateDocumentNonBlocking(userDocRef, dataToSave);
+      setUser(editedUser);
+      setIsEditing(false);
+      toast({
+        title: "Profile Updated",
+        description: "Your profile information has been saved successfully.",
+        className: "bg-accent text-accent-foreground"
+      });
+    }
   };
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-1/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="h-4 w-1/4" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -61,7 +104,7 @@ export default function ProfilePage() {
           )}
         </CardHeader>
         <CardContent className="space-y-4">
-          {isEditing ? (
+          {isEditing && editedUser ? (
             <>
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
@@ -69,7 +112,7 @@ export default function ProfilePage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" value={editedUser.email} onChange={handleInputChange} />
+                <Input id="email" name="email" type="email" value={editedUser.email} onChange={handleInputChange} disabled />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="subject">Subject</Label>

@@ -20,18 +20,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { MoreHorizontal, PlusCircle, Search, ArrowUp, ArrowDown, Eye } from 'lucide-react';
-import type { Student, Mark } from '@/lib/definitions';
+import type { Student } from '@/lib/definitions';
 import { StudentFormDialog } from './student-form-dialog';
 import { DeleteConfirmationDialog } from './delete-confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, useFirestore, WithId } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 type StudentTableProps = {
-  students: Student[];
-  onStudentsChange: (students: Student[]) => void;
+  students: WithId<Student>[];
 };
 
-const getStudentProgress = (marks: Mark[]) => {
+const getStudentProgress = (marks: Student['marks']) => {
     if (!marks || marks.length === 0) return { progress: 'N/A', iat1: 'N/A', iat2: 'N/A' };
     
     const totalIAT1 = marks.reduce((acc, m) => acc + (m.iat1 || 0), 0);
@@ -49,46 +50,46 @@ const getStudentProgress = (marks: Mark[]) => {
 }
 
 
-export default function StudentTable({ students, onStudentsChange }: StudentTableProps) {
+export default function StudentTable({ students }: StudentTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
+  const firestore = useFirestore();
   
   const [isFormOpen, setFormOpen] = React.useState(false);
   const [isDeleteOpen, setDeleteOpen] = React.useState(false);
-  const [selectedStudent, setSelectedStudent] = React.useState<Student | null>(null);
+  const [selectedStudent, setSelectedStudent] = React.useState<WithId<Student> | null>(null);
 
   const handleAdd = () => {
     setSelectedStudent(null);
     setFormOpen(true);
   };
   
-  const handleEdit = (student: Student) => {
+  const handleEdit = (student: WithId<Student>) => {
     setSelectedStudent(student);
     setFormOpen(true);
   };
 
-  const handleDelete = (student: Student) => {
+  const handleDelete = (student: WithId<Student>) => {
     setSelectedStudent(student);
     setDeleteOpen(true);
   }
 
-  const handleSave = (studentData: Student) => {
-    let updatedStudents;
+  const handleSave = (studentData: Omit<Student, 'id'>) => {
+    const studentsCollection = collection(firestore, 'students');
     if (selectedStudent) {
         // Update existing student
-        updatedStudents = students.map(s => s.studentId === studentData.studentId ? studentData : s);
+        const studentDocRef = doc(firestore, 'students', selectedStudent.id);
+        updateDocumentNonBlocking(studentDocRef, studentData);
     } else {
         // Add new student
-        const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
-        updatedStudents = [...students, newStudent];
+        addDocumentNonBlocking(studentsCollection, studentData);
     }
-    onStudentsChange(updatedStudents);
     setSelectedStudent(null);
   };
 
   const confirmDelete = () => {
     if (selectedStudent) {
-        const updatedStudents = students.filter(s => s.studentId !== selectedStudent.studentId);
-        onStudentsChange(updatedStudents);
+        const studentDocRef = doc(firestore, 'students', selectedStudent.id);
+        deleteDocumentNonBlocking(studentDocRef);
         setSelectedStudent(null);
     }
   }
@@ -135,7 +136,7 @@ export default function StudentTable({ students, onStudentsChange }: StudentTabl
             {filteredStudents.length > 0 ? filteredStudents.map((student) => {
               const { progress, iat1, iat2 } = getStudentProgress(student.marks);
               return (
-              <TableRow key={student.studentId}>
+              <TableRow key={student.id}>
                 <TableCell className="font-medium">{student.name}</TableCell>
                 <TableCell className="hidden sm:table-cell">{student.rollNo}</TableCell>
                 <TableCell>{iat1}</TableCell>
@@ -158,7 +159,7 @@ export default function StudentTable({ students, onStudentsChange }: StudentTabl
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem asChild>
-                        <Link href={`/teacher/student/${student.studentId}`}>
+                        <Link href={`/teacher/student/${student.id}`}>
                             <Eye className="mr-2 h-4 w-4" /> View Details
                         </Link>
                       </DropdownMenuItem>

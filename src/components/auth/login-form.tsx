@@ -18,8 +18,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppLogo } from '../icons';
-import { DUMMY_STUDENTS } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -33,6 +34,8 @@ type LoginFormProps = {
 export function LoginForm({ role }: LoginFormProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,24 +44,23 @@ export function LoginForm({ role }: LoginFormProps) {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    if (role === 'teacher') {
-      // Mock teacher login logic
-      console.log(values);
-      router.push('/teacher/dashboard');
-      return;
-    }
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
-    // Student login logic
-    const student = DUMMY_STUDENTS.find(s => s.email === values.email);
-
-    if (student) {
-      router.push(`/student/dashboard?studentId=${student.studentId}`);
-    } else {
+      if (role === 'teacher') {
+        router.push('/teacher/dashboard');
+      } else {
+        // For students, we pass the UID to the dashboard.
+        router.push(`/student/dashboard?studentId=${user.uid}`);
+      }
+    } catch (error: any) {
+      console.error("Login failed:", error);
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "No student found with that email address.",
+        description: error.message || "An unknown error occurred.",
       });
     }
   }

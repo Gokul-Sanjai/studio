@@ -26,8 +26,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Student } from '@/lib/definitions';
-import { DUMMY_STUDENTS } from '@/lib/data';
 import { PlusCircle, X } from 'lucide-react';
+import { WithId } from '@/firebase';
 
 const markSchema = z.object({
   subject: z.string().min(1, { message: "Subject name is required." }),
@@ -46,11 +46,13 @@ const formSchema = z.object({
 
 const defaultSubjects = ['Mathematics', 'Science', 'English', 'History'];
 
+type StudentFormData = Omit<Student, 'id'>;
+
 type StudentFormDialogProps = {
   isOpen: boolean;
   setOpen: (open: boolean) => void;
-  student: Student | null;
-  onSave: (studentData: any) => void; // Using any for simplicity with form data
+  student: WithId<Student> | null;
+  onSave: (studentData: StudentFormData) => void;
 };
 
 export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentFormDialogProps) {
@@ -94,11 +96,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
   }, [student, form, isOpen]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const studentData = {
-        ...student,
-        ...values,
-    };
-    onSave(studentData);
+    onSave(values);
     setOpen(false);
     toast({
       title: "Success!",

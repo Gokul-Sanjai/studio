@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Student } from "@/lib/definitions";
+import { WithId } from "@/firebase";
 
-export function StudentDetailsClient({ student }: { student: Student }) {
+export function StudentDetailsClient({ student }: { student: WithId<Student> }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
