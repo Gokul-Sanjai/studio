@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from "@/components/ui/card';
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -39,10 +39,6 @@ export function PersonalInfoCard({ student }: { student: Student }) {
         <div className="flex justify-between">
             <span className="text-muted-foreground">Name</span>
             <span className="font-medium">{student.name}</span>
-        </div>
-        <div className="flex justify-between">
-            <span className="text-muted-foreground">Class</span>
-            <span className="font-medium">{student.class}</span>
         </div>
         <div className="flex justify-between">
             <span className="text-muted-foreground">Roll No.</span>

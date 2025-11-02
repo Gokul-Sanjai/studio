@@ -30,7 +30,6 @@ import type { Student } from '@/lib/definitions';
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   rollNo: z.string().min(1, { message: 'Roll number is required.' }),
-  class: z.string().min(1, { message: 'Class is required.' }),
   attendance: z.coerce.number().min(0).max(100),
   remarks: z.string().optional(),
 });
@@ -38,7 +37,7 @@ const formSchema = z.object({
 type StudentFormDialogProps = {
   isOpen: boolean;
   setOpen: (open: boolean) => void;
-  student: Student | null;
+  student: Omit<Student, 'class'> | null;
   onSave: (studentData: any) => void; // Using any for simplicity with form data
 };
 
@@ -49,7 +48,6 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
     defaultValues: {
       name: '',
       rollNo: '',
-      class: '',
       attendance: 80,
       remarks: '',
     },
@@ -62,7 +60,6 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
       form.reset({
         name: '',
         rollNo: '',
-        class: '',
         attendance: 80,
         remarks: '',
       });
@@ -92,7 +89,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
         <DialogHeader>
           <DialogTitle>{student ? 'Edit Student' : 'Add New Student'}</DialogTitle>
           <DialogDescription>
-            {student ? 'Make changes to the student profile here.' : 'Add a new student to your class list.'}
+            {student ? 'Make changes to the student profile here.' : 'Add a new student to your list.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -110,7 +107,7 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={form.control}
                 name="rollNo"
@@ -119,19 +116,6 @@ export function StudentFormDialog({ isOpen, setOpen, student, onSave }: StudentF
                     <FormLabel>Roll No.</FormLabel>
                     <FormControl>
                       <Input placeholder="101" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="class"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Class</FormLabel>
-                    <FormControl>
-                      <Input placeholder="10A" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

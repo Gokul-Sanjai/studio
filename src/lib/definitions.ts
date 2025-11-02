@@ -14,7 +14,6 @@ export type Student = {
   studentId: string;
   name: string;
   rollNo: string;
-  class: string;
   attendance: number;
   marks: Mark[];
   remarks: string;

@@ -7,7 +7,7 @@ export default function AnalyticsPage() {
        <div>
         <h1 className="text-2xl font-bold font-headline">Performance Analytics</h1>
         <p className="text-muted-foreground">
-          Visual summaries of student performance across classes.
+          Visual summaries of student performance.
         </p>
       </div>
       <PerformanceCharts students={DUMMY_STUDENTS} />

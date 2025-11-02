@@ -16,13 +16,6 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -38,7 +31,6 @@ type StudentTableProps = {
 export default function StudentTable({ students: initialStudents }: StudentTableProps) {
   const [students, setStudents] = React.useState(initialStudents);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [classFilter, setClassFilter] = React.useState('all');
   
   const [isFormOpen, setFormOpen] = React.useState(false);
   const [isDeleteOpen, setDeleteOpen] = React.useState(false);
@@ -65,7 +57,7 @@ export default function StudentTable({ students: initialStudents }: StudentTable
         setStudents(students.map(s => s.studentId === studentData.studentId ? studentData : s));
     } else {
         // Add new student
-        const newStudent = { ...studentData, studentId: `stud_${students.length + 1}` };
+        const newStudent = { ...studentData, studentId: `stud_${Date.now()}` };
         setStudents([...students, newStudent]);
     }
     setSelectedStudent(null);
@@ -78,14 +70,11 @@ export default function StudentTable({ students: initialStudents }: StudentTable
     }
   }
 
-  const uniqueClasses = ['all', ...Array.from(new Set(initialStudents.map(s => s.class)))];
-
   const filteredStudents = students
     .filter(student => 
         student.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
         student.rollNo.includes(searchTerm)
-    )
-    .filter(student => classFilter === 'all' || student.class === classFilter);
+    );
 
   return (
     <>
@@ -100,14 +89,6 @@ export default function StudentTable({ students: initialStudents }: StudentTable
           />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
-          <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Filter by class" />
-            </SelectTrigger>
-            <SelectContent>
-              {uniqueClasses.map(c => <SelectItem key={c} value={c}>{c === 'all' ? 'All Classes' : `Class ${c}`}</SelectItem>)}
-            </SelectContent>
-          </Select>
           <Button onClick={handleAdd}>
             <PlusCircle className="mr-2 h-4 w-4" /> Add Student
           </Button>
@@ -119,7 +100,6 @@ export default function StudentTable({ students: initialStudents }: StudentTable
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead className="hidden sm:table-cell">Roll No</TableHead>
-              <TableHead>Class</TableHead>
               <TableHead>Attendance</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -131,7 +111,6 @@ export default function StudentTable({ students: initialStudents }: StudentTable
               <TableRow key={student.studentId}>
                 <TableCell className="font-medium">{student.name}</TableCell>
                 <TableCell className="hidden sm:table-cell">{student.rollNo}</TableCell>
-                <TableCell>{student.class}</TableCell>
                 <TableCell>{student.attendance}%</TableCell>
                 <TableCell>
                   <DropdownMenu>
@@ -151,7 +130,7 @@ export default function StudentTable({ students: initialStudents }: StudentTable
               </TableRow>
             )) : (
               <TableRow>
-                <TableCell colSpan={5} className="text-center h-24">
+                <TableCell colSpan={4} className="text-center h-24">
                   No students found.
                 </TableCell>
               </TableRow>

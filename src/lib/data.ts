@@ -5,7 +5,6 @@ export const DUMMY_STUDENTS: Student[] = [
     studentId: 'stud_1',
     name: 'Alice Johnson',
     rollNo: '101',
-    class: '10A',
     attendance: 95,
     marks: [
       { subject: 'Mathematics', score: 88 },
@@ -19,7 +18,6 @@ export const DUMMY_STUDENTS: Student[] = [
     studentId: 'stud_2',
     name: 'Bob Smith',
     rollNo: '102',
-    class: '10A',
     attendance: 80,
     marks: [
       { subject: 'Mathematics', score: 72 },
@@ -33,7 +31,6 @@ export const DUMMY_STUDENTS: Student[] = [
     studentId: 'stud_3',
     name: 'Charlie Brown',
     rollNo: '103',
-    class: '10B',
     attendance: 98,
     marks: [
       { subject: 'Mathematics', score: 95 },
@@ -47,7 +44,6 @@ export const DUMMY_STUDENTS: Student[] = [
     studentId: 'stud_4',
     name: 'Diana Prince',
     rollNo: '104',
-    class: '10B',
     attendance: 88,
     marks: [
       { subject: 'Mathematics', score: 78 },
@@ -61,7 +57,6 @@ export const DUMMY_STUDENTS: Student[] = [
     studentId: 'stud_5',
     name: 'Ethan Hunt',
     rollNo: '105',
-    class: '11A',
     attendance: 91,
     marks: [
       { subject: 'Physics', score: 85 },
