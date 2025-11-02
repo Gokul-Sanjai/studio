@@ -19,12 +19,13 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AppLogo } from '../icons';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useAuth, useFirestore } from '@/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(1, { message: 'Password is required.' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
 type LoginFormProps = {
@@ -35,6 +36,7 @@ export function LoginForm({ role }: LoginFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,20 +50,57 @@ export function LoginForm({ role }: LoginFormProps) {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
-
+      
       if (role === 'teacher') {
         router.push('/teacher/dashboard');
       } else {
-        // For students, we pass the UID to the dashboard.
         router.push(`/student/dashboard?studentId=${user.uid}`);
       }
     } catch (error: any) {
-      console.error("Login failed:", error);
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: error.message || "An unknown error occurred.",
-      });
+      if (error.code === 'auth/user-not-found') {
+        // If user doesn't exist, create a new one
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+          const user = userCredential.user;
+          const userDocRef = doc(firestore, 'users', user.uid);
+
+          // Create user document in Firestore
+          await setDoc(userDocRef, {
+            id: user.uid,
+            name: values.email.split('@')[0], // Default name
+            email: user.email,
+            role: role,
+            ...(role === 'teacher' && { subject: 'Not Assigned' }) // Default subject for teachers
+          });
+
+          toast({
+            title: "Account Created",
+            description: "Your new account has been created successfully.",
+            className: "bg-accent text-accent-foreground"
+          });
+
+          // Redirect after successful creation
+          if (role === 'teacher') {
+            router.push('/teacher/dashboard');
+          } else {
+            router.push(`/student/dashboard?studentId=${user.uid}`);
+          }
+        } catch (creationError: any) {
+          console.error("Account creation failed:", creationError);
+          toast({
+            variant: "destructive",
+            title: "Sign-Up Failed",
+            description: creationError.message || "Could not create your account.",
+          });
+        }
+      } else {
+        console.error("Login failed:", error);
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: error.message || "An unknown error occurred.",
+        });
+      }
     }
   }
 
@@ -72,10 +111,10 @@ export function LoginForm({ role }: LoginFormProps) {
             <AppLogo className="h-12 w-12 text-primary" />
         </div>
         <CardTitle className="text-2xl font-headline">
-          {role === 'teacher' ? 'Teacher Login' : 'Student Login'}
+          {role === 'teacher' ? 'Teacher Login / Sign Up' : 'Student Login / Sign Up'}
         </CardTitle>
         <CardDescription>
-          Welcome back! Please enter your credentials.
+          Enter your credentials to log in or sign up.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -108,7 +147,7 @@ export function LoginForm({ role }: LoginFormProps) {
               )}
             />
             <Button type="submit" className="w-full">
-              Login
+              Login or Sign Up
             </Button>
           </form>
         </Form>
